@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useFormStatus } from "react-dom";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
@@ -34,8 +37,18 @@ function Button({
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+  // Dentro de um formulário, o botão de envio se desativa enquanto salva (evita toque duplo)
+  const { pending } = useFormStatus();
+  const busy = !asChild && pending && (props.type ?? "submit") === "submit";
   const Comp = asChild ? Slot : "button";
-  return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+  return (
+    <Comp
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }), busy && "cursor-wait opacity-60")}
+      {...props}
+      {...(busy ? { disabled: true, "aria-busy": true } : {})}
+    />
+  );
 }
 
 export { Button, buttonVariants };

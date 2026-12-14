@@ -185,6 +185,40 @@ test.describe("uso completo no celular", () => {
     expect(erros).toEqual([]);
   });
 
+  test("relatórios: mês, tendências e metas", async () => {
+    await page.goto("/relatorios");
+    await expect(page.getByText("O que mais mudou")).toBeVisible();
+    await expect(page.getByText(/Mês em andamento/)).toBeVisible();
+    await page.getByRole("tab", { name: "Tendências" }).click();
+    await expect(page.getByText("Gasto por categoria · últimos")).toBeVisible();
+    await page.getByRole("tab", { name: "Metas" }).click();
+    await expect(page.getByText("Para cumprir os prazos")).toBeVisible();
+    await page.getByRole("tab", { name: "Ano" }).click();
+    await expect(page.getByText("Resumo mês a mês")).toBeVisible();
+  });
+
+  test("cria a agenda de vencimentos e o link .ics funciona", async () => {
+    await page.goto("/ajustes");
+    await expect(page.getByText("Lembretes de vencimento")).toBeVisible();
+    await page.getByRole("button", { name: "Criar agenda de vencimentos" }).click();
+    const ical = page.getByRole("link", { name: "iPhone / Outlook" });
+    await expect(ical).toBeVisible();
+    const webcal = (await ical.getAttribute("href"))!;
+    expect(webcal).toMatch(/^webcal:\/\/.+\/api\/agenda\/[0-9a-f-]{36}\.ics$/);
+    const path = new URL(webcal.replace(/^webcal:/, "http:")).pathname;
+    const r = await page.request.get(path);
+    expect(r.status()).toBe(200);
+    expect(r.headers()["content-type"]).toContain("text/calendar");
+    expect(await r.text()).toContain("BEGIN:VCALENDAR");
+    const ruim = await page.request.get("/api/agenda/00000000-0000-4000-8000-000000000000.ics");
+    expect(ruim.status()).toBe(404);
+  });
+
+  test("Mais mostra como instalar o app", async () => {
+    await page.goto("/mais");
+    await expect(page.getByText("Instale o app no celular")).toBeVisible();
+  });
+
   test("sai da conta pelo menu Mais", async () => {
     await page.goto("/mais");
     await page.getByRole("button", { name: "Sair da conta" }).click();

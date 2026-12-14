@@ -5,6 +5,8 @@ import { Donut } from "@/components/Charts";
 import { CashflowBars, CategoryDonut, NetWorthLine } from "@/components/RCharts";
 import { ForecastChart } from "@/components/ForecastChart";
 import { QuickActions } from "@/components/QuickActions";
+import { InstallApp } from "@/components/InstallApp";
+import { ReminderNotifier } from "@/components/Reminders";
 import { Button } from "@/components/ui/button";
 import { MoneyText } from "@/components/kit";
 import { Avatar, Empty, Money, Progress, Ring, Section, compact } from "@/components/kit";
@@ -43,9 +45,10 @@ export default async function Dashboard() {
       supabase.from("debts").select("*"),
     ]);
 
-  const [{ data: prevData }, { count: txCount }] = await Promise.all([
+  const [{ data: prevData }, { count: txCount }, { data: settings }] = await Promise.all([
     supabase.from("transactions").select("amount, kind, card_id, category_id").gte("date", addMonths(m0, -3)).lt("date", m0).in("kind", ["despesa", "receita"]),
     supabase.from("transactions").select("id", { count: "exact", head: true }),
+    supabase.from("user_settings").select("alert_days").maybeSingle(),
   ]);
   const monthTx = (monthTxRes.data ?? []) as Tx[];
   const upcoming = (upcomingRes.data ?? []) as Tx[];
@@ -97,6 +100,17 @@ export default async function Dashboard() {
     }
   }
   dues.sort((a, b) => a.date.localeCompare(b.date));
+
+  // Aviso no celular (se ligado em Ajustes): o que vence dentro da antecedência escolhida
+  const alertDays = Math.min(Number(settings?.alert_days ?? 3), 7);
+  const notices = dues
+    .filter((d) => d.value < 0 && d.date <= addDays(t, alertDays))
+    .map((d) => ({
+      label: d.label,
+      date: d.date,
+      value: d.value,
+      when: d.date < t ? "Atrasada" : d.date === t ? "Hoje" : d.date === addDays(t, 1) ? "Amanhã" : dateLabel(d.date).replace(/^[^,]+,\s*/, ""),
+    }));
 
   const byCat = new Map<string, number>();
   for (const x of monthTx) if (expenseOf(x)) byCat.set(x.category_id ?? "-", (byCat.get(x.category_id ?? "-") ?? 0) + expenseOf(x));
@@ -155,6 +169,9 @@ export default async function Dashboard() {
         <p className="muted text-sm">{greeting()},</p>
         <h1 className="text-[26px] capitalize leading-tight md:text-3xl">{name}</h1>
       </header>
+
+      <InstallApp variant="banner" />
+      <ReminderNotifier items={notices} today={t} />
 
       {showOnboarding && (
         <section className="card up border-2 border-dashed border-emerald-300 p-5 dark:border-emerald-800">

@@ -60,6 +60,18 @@ export async function signUp(fd: FormData) {
   redirect("/");
 }
 
+/** Entrar com Google: o Supabase devolve o endereço de login do Google */
+export async function signInWithGoogle() {
+  const supabase = await createClient();
+  const origin = (await headers()).get("origin") ?? "";
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data?.url) redirect(`/login?erro=${encodeURIComponent("Não foi possível entrar com o Google agora.")}`);
+  redirect(data.url);
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
@@ -692,12 +704,28 @@ export async function verifyMfaLogin(fd: FormData) {
 export async function saveSettings(fd: FormData) {
   const { supabase, user } = await requireUser();
   check(
-    (await supabase.from("user_settings").upsert({
-      user_id: user.id,
-      alert_email: fd.get("alert_email") === "on",
-      alert_days: Math.min(Math.max(int(fd, "alert_days", 3), 1), 15),
-      updated_at: new Date().toISOString(),
-    })).error,
+    (await supabase.from("user_settings").upsert(
+      {
+        user_id: user.id,
+        alert_days: Math.min(Math.max(int(fd, "alert_days", 3), 1), 15),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" },
+    )).error,
+  );
+  done();
+}
+
+/** Agenda de vencimentos: liga (gera link secreto), troca o link ou desliga */
+export async function setAgenda(fd: FormData) {
+  const { supabase, user } = await requireUser();
+  const op = str(fd, "op");
+  const calendar_token = op === "desligar" ? null : crypto.randomUUID();
+  check(
+    (await supabase.from("user_settings").upsert(
+      { user_id: user.id, calendar_token, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" },
+    )).error,
   );
   done();
 }

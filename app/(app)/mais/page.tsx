@@ -3,6 +3,7 @@ import { BarChart3, ChevronRight, LogOut, Repeat, Settings, Tags, TrendingUp, Up
 import { signOut } from "@/app/actions";
 import { PageHeader } from "@/components/kit";
 import { SubmitButton } from "@/components/SubmitButton";
+import { InstallApp } from "@/components/InstallApp";
 
 export const metadata = { title: "Mais" };
 
@@ -12,13 +13,14 @@ const items = [
   { href: "/importar", icon: Upload, title: "Importar extrato", text: "Arquivo OFX ou CSV do banco ou do cartão" },
   { href: "/recorrencias", icon: Repeat, title: "Recorrências", text: "Salário, aluguel, assinaturas" },
   { href: "/categorias", icon: Tags, title: "Categorias e regras", text: "Organização e categorização automática" },
-  { href: "/ajustes", icon: Settings, title: "Ajustes", text: "Verificação em 2 etapas e alertas" },
+  { href: "/ajustes", icon: Settings, title: "Ajustes", text: "Lembretes, verificação em 2 etapas e backup" },
 ];
 
 export default function Mais() {
   return (
     <>
       <PageHeader title="Mais" />
+      <div className="mb-4"><InstallApp /></div>
       <ul className="card divide-y divide-slate-100 !p-0 dark:divide-slate-800">
         {items.map(({ href, icon: Icon, title, text }) => (
           <li key={href}>

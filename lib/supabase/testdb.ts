@@ -276,6 +276,16 @@ export function createTestClient(session: { logged: boolean; set: (on: boolean) 
   return {
     from: (t: string) => new Query(t),
     rpc: async (name: string, args: any) => {
+      if (name === "agenda_feed") {
+        // Versão simplificada da função do banco: só contas pendentes fora do cartão
+        const st = db().user_settings.find((x) => x.calendar_token && x.calendar_token === args.p_token);
+        if (!st) return { data: null, error: null };
+        const items = db().transactions
+          .filter((x) => !x.paid && !x.card_id && (x.kind === "despesa" || x.kind === "receita"))
+          .map((x) => ({ uid: `tx-${x.id}`, title: x.description, due: x.date, amount: x.amount, kind: x.kind, url: `/lancamentos/${x.id}` }))
+          .sort((a, b) => String(a.due).localeCompare(String(b.due)));
+        return { data: { days: st.alert_days ?? 3, items }, error: null };
+      }
       if (name !== "balance_at") return { data: null, error: { message: "rpc desconhecida" } };
       const total = db().accounts.filter((a) => a.include_in_total && !a.archived).reduce((s, a) => s + balanceOf(a, args.p_date), 0);
       return { data: total, error: null };

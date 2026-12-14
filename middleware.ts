@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Manda quem não está logado para /login e quem está logado para fora de /login */
 function guard(request: NextRequest, logged: boolean, response: NextResponse) {
   const path = request.nextUrl.pathname;
-  const isPublic = path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/api/test-reset");
+  const isPublic = path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/api/test-reset") || path.startsWith("/api/agenda/");
   if (!logged && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -49,5 +49,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg|icon-|apple-icon|sw.js|offline.html).*)"],
 };

@@ -76,4 +76,25 @@ describe("banco de dados", () => {
     await as(A, `insert into trash(label, payload) values('x', '{"rows":[]}')`);
     expect((await as<{ n: number }>(B, "select count(*)::int n from trash"))[0].n).toBe(0);
   });
+  it("agenda de vencimentos: só com o link certo e só do dono", async () => {
+    const tok = "33333333-3333-4333-8333-333333333333";
+    const [{ id }] = await as<{ id: string }>(A, "select id from accounts where name = 'Nu'");
+    await as(A, "insert into transactions(description, amount, kind, account_id, paid, date) values('Aluguel', 1500, 'despesa', $1, false, (now() at time zone 'America/Sao_Paulo')::date + 3)", [id]);
+    const [{ id: idB }] = await as<{ id: string }>(B, "select id from accounts limit 1");
+    await as(B, "insert into transactions(description, amount, kind, account_id, paid, date) values('Segredo B', 10, 'despesa', $1, false, (now() at time zone 'America/Sao_Paulo')::date + 1)", [idB]);
+    await as(A, "insert into user_settings(alert_days, calendar_token) values (2, $1)", [tok]);
+
+    await db.exec("set role anon");
+    try {
+      const ok = (await db.query<{ f: { days: number; items: { title: string; kind: string }[] } }>("select agenda_feed($1) f", [tok])).rows[0].f;
+      expect(ok.days).toBe(2);
+      const titles = ok.items.map((i) => i.title);
+      expect(titles).toContain("Aluguel");
+      expect(titles).not.toContain("Segredo B");
+      expect((await db.query<{ f: unknown }>("select agenda_feed($1) f", ["44444444-4444-4444-8444-444444444444"])).rows[0].f).toBeNull();
+      await expect(db.query("select * from transactions")).rejects.toThrow();
+    } finally {
+      await db.exec("reset role");
+    }
+  });
 });

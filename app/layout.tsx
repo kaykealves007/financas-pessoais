@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
+import { PwaRegister } from "@/components/Pwa";
 
 export const metadata: Metadata = {
   title: { default: "Finanças Pessoais", template: "%s · Finanças" },
   description: "Seu dinheiro organizado: contas, cartões, orçamento, metas e patrimônio.",
+  applicationName: "Finanças Pessoais",
   appleWebApp: { capable: true, title: "Finanças", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -31,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
+        <PwaRegister />
       </body>
     </html>
   );

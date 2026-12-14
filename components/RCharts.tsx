@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { brl, monthLabel } from "@/lib/format";
 
@@ -96,6 +97,70 @@ export function NetWorthLine({ data }: { data: { month: string; value: number; e
           <Area type="monotone" dataKey="value" stroke="#059669" strokeWidth={3} fill="url(#nw)" dot={{ r: 3, fill: "#059669" }} activeDot={{ r: 5 }} animationDuration={800} />
         </AreaChart>
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Evolução mensal de gasto por categoria, com chips para escolher quais mostrar */
+export function CategoryTrend({
+  months,
+  series,
+}: {
+  months: string[];
+  series: { id: string; label: string; color: string; values: number[] }[];
+}) {
+  const [on, setOn] = useState<string[]>(() => series.slice(0, 4).map((s) => s.id));
+  const visible = series.filter((s) => on.includes(s.id));
+  const rows = months.map((m, i) => {
+    const r: Record<string, string | number> = { label: monthLabel(m, true).split("/")[0] };
+    for (const s of visible) r[s.id] = Math.max(0, Math.round(s.values[i] * 100) / 100);
+    return r;
+  });
+  const toggle = (id: string) => setOn((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {series.slice(0, 10).map((s) => {
+          const active = on.includes(s.id);
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => toggle(s.id)}
+              aria-pressed={active}
+              className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${active ? "border-transparent bg-ink text-white dark:bg-white dark:text-ink" : "border-line text-sub dark:border-slate-700 dark:text-slate-400"}`}
+            >
+              <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
+              {s.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="h-64 w-full">
+        <ResponsiveContainer>
+          <LineChart data={rows} margin={{ top: 8, right: 8, left: -6, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="#8a93a1" strokeOpacity={0.18} />
+            <XAxis dataKey="label" tick={tick} axisLine={false} tickLine={false} />
+            <YAxis tick={tick} axisLine={false} tickLine={false} tickFormatter={short} width={44} />
+            <Tooltip
+              content={({ payload, label }) =>
+                payload?.length ? (
+                  <Box
+                    label={String(label)}
+                    rows={payload.map((p) => {
+                      const s = series.find((x) => x.id === p.dataKey)!;
+                      return { name: s.label, value: Number(p.value), color: s.color };
+                    })}
+                  />
+                ) : null
+              }
+            />
+            {visible.map((s) => (
+              <Line key={s.id} type="monotone" dataKey={s.id} name={s.label} stroke={s.color} strokeWidth={2.5} dot={{ r: 2.5 }} activeDot={{ r: 5 }} animationDuration={600} />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
