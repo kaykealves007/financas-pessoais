@@ -1,0 +1,64 @@
+# Verificação automática a cada envio (push) e pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  NEXT_PUBLIC_SUPABASE_URL: http://localhost
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci
+
+jobs:
+  verificar:
+    name: Tipos, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Checagem de tipos
+        run: npm run typecheck
+      - name: Testes de regras e do banco (Vitest + Postgres em memória)
+        run: npm test
+      - name: Build de produção
+        run: npm run build
+
+  ponta-a-ponta:
+    name: Testes de ponta a ponta (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verificar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Instalar o Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Rodar os testes (celular e computador)
+        run: npm run test:e2e
+        env:
+          CI: "1"
+          E2E_MOCK: "1"
+      - name: Guardar o relatório se falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
