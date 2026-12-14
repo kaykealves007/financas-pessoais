@@ -431,12 +431,22 @@ export async function createGoal(fd: FormData) {
   done();
 }
 
+/** Guardar dinheiro na meta (botão "Guardar") */
 export async function contributeGoal(fd: FormData) {
+  await moveGoal(fd, false);
+}
+
+/** Retirar dinheiro da meta (botão "Retirar") */
+export async function withdrawGoal(fd: FormData) {
+  await moveGoal(fd, true);
+}
+
+// Cada botão chama sua própria ação: não depende do navegador enviar qual botão foi tocado
+async function moveGoal(fd: FormData, retirar: boolean) {
   const { supabase } = await requireUser();
   const id = str(fd, "id")!;
   const value = parseMoney(fd.get("amount"));
   if (!Number.isFinite(value) || value <= 0) throw new Error("Informe um valor.");
-  const retirar = fd.get("op") === "retirar";
   const { data: g } = await supabase.from("goals").select("name, current_amount, account_id").eq("id", id).single();
   if (!g) throw new Error("Meta não encontrada.");
   const next = Math.max(0, Number(g.current_amount) + (retirar ? -value : value));

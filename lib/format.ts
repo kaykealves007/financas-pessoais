@@ -10,10 +10,12 @@ export function pct(n: number) {
   return `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 }
 
-/** Aceita "1.234,56", "1234,56", "1234.56", "R$ 10" */
+/** Aceita "1.234,56", "1234,56", "1234.56", "10.000" (dez mil), "R$ 10" */
 export function parseMoney(v: FormDataEntryValue | null): number {
   let s = String(v ?? "").trim().replace(/[R$\s]/g, "");
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  // Sem vírgula e com pontos separando grupos de 3 dígitos: é milhar ("10.000", "1.234.567")
+  else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   const n = Number(s);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
 }

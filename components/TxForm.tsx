@@ -36,6 +36,10 @@ export function TxForm({ accounts, cards, categories, today, recent = [], onSave
   const [source, setSource] = useState(firstSource);
   const [category, setCategory] = useState("");
   const [amount, setAmount] = useState("");
+  // Transferência: "Para" sempre começa numa conta diferente de "De"
+  const [fromAcc, setFromAcc] = useState(accounts[0]?.id ?? "");
+  const [toAcc, setToAcc] = useState(accounts.find((a) => a.id !== accounts[0]?.id)?.id ?? "");
+  const otherThan = (id: string) => accounts.find((a) => a.id !== id)?.id ?? "";
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const [pending, start] = useTransition();
@@ -123,13 +127,31 @@ export function TxForm({ accounts, cards, categories, today, recent = [], onSave
           <>
             <label className="block">
               <span className="label">De</span>
-              <select name="account_id" className="input" required>
+              <select
+                name="account_id"
+                className="input"
+                required
+                value={fromAcc}
+                onChange={(e) => {
+                  setFromAcc(e.target.value);
+                  if (e.target.value === toAcc) setToAcc(otherThan(e.target.value));
+                }}
+              >
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </label>
             <label className="block">
               <span className="label">Para</span>
-              <select name="to_account_id" className="input" defaultValue={accounts[1]?.id} required>
+              <select
+                name="to_account_id"
+                className="input"
+                required
+                value={toAcc}
+                onChange={(e) => {
+                  setToAcc(e.target.value);
+                  if (e.target.value === fromAcc) setFromAcc(otherThan(e.target.value));
+                }}
+              >
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </label>

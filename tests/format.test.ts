@@ -8,6 +8,14 @@ describe("dinheiro em formato brasileiro", () => {
     expect(parseMoney("1234.5")).toBe(1234.5);
     expect(parseMoney("abc")).toBeNaN();
   });
+  it("ponto como milhar no padrão brasileiro", () => {
+    expect(parseMoney("10.000")).toBe(10000);
+    expect(parseMoney("1.500")).toBe(1500);
+    expect(parseMoney("R$ 1.234.567")).toBe(1234567);
+    expect(parseMoney("45.9")).toBe(45.9); // decimal com ponto continua valendo
+    expect(parseMoney("0.500")).toBe(0.5);
+    expect(parseMoney("12.50")).toBe(12.5);
+  });
   it("quantidades sem arredondar", () => {
     expect(parseDecimal("0,00012345")).toBe(0.00012345);
   });

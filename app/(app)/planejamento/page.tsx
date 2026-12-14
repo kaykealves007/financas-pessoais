@@ -1,6 +1,6 @@
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Trash2 } from "lucide-react";
-import { contributeGoal, createGoal, deleteGoal, saveBudget } from "@/app/actions";
+import { contributeGoal, withdrawGoal, createGoal, deleteGoal, saveBudget } from "@/app/actions";
 import { AddPanel, ColorSelect, Dot, Empty, Field, Money, MonthNav, PageHeader, Progress, Ring, Section, budgetTone, compact } from "@/components/kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAccounts, getCategories } from "@/lib/data";
@@ -132,8 +132,8 @@ export default async function Planejamento({ searchParams }: { searchParams: Pro
                               {accounts.filter((a) => a.id !== g.account_id).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                             </select>
                           )}
-                          <SubmitButton name="op" value="guardar" className="btn-dark !h-9 !rounded-full !px-4 !text-[13px]">Guardar</SubmitButton>
-                          <SubmitButton name="op" value="retirar" className="btn-soft !h-9">Retirar</SubmitButton>
+                          <SubmitButton className="btn-dark !h-9 !rounded-full !px-4 !text-[13px]">Guardar</SubmitButton>
+                          <SubmitButton formAction={withdrawGoal} className="btn-soft !h-9">Retirar</SubmitButton>
                         </form>
                         <form action={deleteGoal}>
                           <input type="hidden" name="id" value={g.id} />
