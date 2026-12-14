@@ -5,6 +5,7 @@ import { IconPicker } from "@/components/Icon";
 import { AddPanel, Avatar, ColorSelect, Dot, Field, PageHeader, Section } from "@/components/kit";
 import { getCategories } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Categorias" };
 
@@ -48,7 +49,7 @@ export default async function Categorias() {
             </Field>
             <div><span className="label">Cor</span><ColorSelect /></div>
             <div><span className="label">Ícone</span><IconPicker defaultValue="ellipsis" /></div>
-            <button className="btn w-full">Criar categoria</button>
+            <SubmitButton className="btn w-full">Criar categoria</SubmitButton>
           </form>
         </AddPanel>
       </div>
@@ -63,7 +64,7 @@ export default async function Categorias() {
           <select name="category_id" className="input min-w-0 flex-1" required>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.kind})</option>)}
           </select>
-          <button className="btn">Adicionar</button>
+          <SubmitButton className="btn">Adicionar</SubmitButton>
         </form>
         {rules.length === 0 ? (
           <p className="muted text-sm">Nenhuma regra ainda. Elas também são criadas quando você ajusta categorias ao importar.</p>

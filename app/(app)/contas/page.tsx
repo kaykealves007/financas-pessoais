@@ -8,6 +8,7 @@ import { brl, dateLabel, today } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import { ACCOUNT_TYPES, CARD_BRANDS } from "@/lib/types";
 import { Icon, IconPicker } from "@/components/Icon";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Contas e cartões" };
 
@@ -54,18 +55,18 @@ export default async function Contas() {
                           <Field label="Corrigir saldo atual para" className="flex-1">
                             <input name="balance" inputMode="decimal" defaultValue={a.balance.toFixed(2).replace(".", ",")} className="input" />
                           </Field>
-                          <button className="btn-soft">Ajustar</button>
+                          <SubmitButton className="btn-soft">Ajustar</SubmitButton>
                         </form>
                         <Link href={`/lancamentos?src=a:${a.id}`} className="btn-soft">Extrato</Link>
                         <form action={toggleInTotal}>
                           <input type="hidden" name="id" value={a.id} />
                           <input type="hidden" name="on" value={a.include_in_total ? "0" : "1"} />
-                          <button className="btn-soft">{a.include_in_total ? "Tirar do saldo" : "Somar no saldo"}</button>
+                          <SubmitButton className="btn-soft">{a.include_in_total ? "Tirar do saldo" : "Somar no saldo"}</SubmitButton>
                         </form>
                         <form action={archiveAccount}>
                           <input type="hidden" name="id" value={a.id} />
                           <input type="hidden" name="archived" value="1" />
-                          <button className="btn-soft"><Archive size={14} /> Arquivar</button>
+                          <SubmitButton className="btn-soft"><Archive size={14} /> Arquivar</SubmitButton>
                         </form>
                       </div>
                     </details>
@@ -83,7 +84,7 @@ export default async function Contas() {
                       <form action={archiveAccount}>
                         <input type="hidden" name="id" value={a.id} />
                         <input type="hidden" name="archived" value="0" />
-                        <button className="btn-ghost"><ArchiveRestore size={14} /> Reativar</button>
+                        <SubmitButton className="btn-ghost"><ArchiveRestore size={14} /> Reativar</SubmitButton>
                       </form>
                     </li>
                   ))}
@@ -107,7 +108,7 @@ export default async function Contas() {
                 Somar no saldo consolidado
               </label>
               <div className="col-span-2"><span className="label">Cor</span><ColorSelect /></div>
-              <button className="btn col-span-2">Adicionar conta</button>
+              <SubmitButton className="btn col-span-2">Adicionar conta</SubmitButton>
             </form>
           </AddPanel>
         </div>
@@ -134,7 +135,7 @@ export default async function Contas() {
                         <form action={archiveCard}>
                           <input type="hidden" name="id" value={c.id} />
                           <input type="hidden" name="archived" value="1" />
-                          <button className="rounded-lg p-1 opacity-70 hover:bg-white/10 hover:opacity-100" title="Arquivar cartão"><Archive size={14} /></button>
+                          <SubmitButton className="rounded-lg p-1 opacity-70 hover:bg-white/10 hover:opacity-100" title="Arquivar cartão"><Archive size={14} /></SubmitButton>
                         </form>
                       </div>
                       <div className="mt-4 flex items-end justify-between">
@@ -182,7 +183,7 @@ export default async function Contas() {
               <Field label="Dia do fechamento"><input name="closing_day" type="number" min={1} max={31} className="input" required /></Field>
               <Field label="Dia do vencimento"><input name="due_day" type="number" min={1} max={31} className="input" required /></Field>
               <div className="col-span-2"><span className="label">Cor</span><ColorSelect defaultValue="#0e1116" /></div>
-              <button className="btn col-span-2">Adicionar cartão</button>
+              <SubmitButton className="btn col-span-2">Adicionar cartão</SubmitButton>
             </form>
           </AddPanel>
         </div>

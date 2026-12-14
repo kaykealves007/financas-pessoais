@@ -30,3 +30,17 @@ describe("datas sem bug de fuso", () => {
     expect(monthFromParam("julho")).toMatch(/^\d{4}-\d{2}-01$/);
   });
 });
+
+import { authErrorMessage } from "@/lib/authErrors";
+describe("authErrorMessage", () => {
+  it("traduz e-mail já cadastrado", () => {
+    expect(authErrorMessage({ code: "user_already_exists", message: "User already registered" })).toMatch(/já tem conta/);
+  });
+  it("traduz credenciais inválidas e limite de tentativas", () => {
+    expect(authErrorMessage({ code: "invalid_credentials" })).toBe("E-mail ou senha inválidos.");
+    expect(authErrorMessage({ code: "over_request_rate_limit" })).toMatch(/Muitas tentativas/);
+  });
+  it("usa mensagem genérica para erro desconhecido", () => {
+    expect(authErrorMessage({ message: "boom" })).toMatch(/Não foi possível/);
+  });
+});

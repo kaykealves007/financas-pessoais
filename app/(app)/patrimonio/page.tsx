@@ -10,6 +10,7 @@ import { debtRemaining } from "@/lib/finance";
 import { addMonths, brl, dateLabel, pct } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import { INVESTMENT_COLORS, INVESTMENT_TYPES, type Debt, type Investment } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Patrimônio" };
 
@@ -90,7 +91,7 @@ export default async function Patrimonio() {
                               <Field label="Valor atual (R$)"><input name="current_value" inputMode="decimal" className="input" placeholder={Number(i.current_value).toFixed(2).replace(".", ",")} /></Field>
                               <Field label="Código (ticker)"><input name="ticker" defaultValue={i.ticker ?? ""} className="input uppercase" placeholder="PETR4, BTC" /></Field>
                               <Field label="Quantidade"><input name="quantity" inputMode="decimal" defaultValue={i.quantity ? String(i.quantity).replace(".", ",") : ""} className="input" /></Field>
-                              <button className="btn-soft col-span-2">Atualizar</button>
+                              <SubmitButton className="btn-soft col-span-2">Atualizar</SubmitButton>
                             </form>
                             <form action={deleteInvestment} className="mt-2">
                               <input type="hidden" name="id" value={i.id} />
@@ -118,7 +119,7 @@ export default async function Patrimonio() {
               <Field label="Valor investido (R$)"><input name="invested_amount" inputMode="decimal" className="input" required /></Field>
               <Field label="Valor atual (R$)"><input name="current_value" inputMode="decimal" className="input" placeholder="igual ao investido" /></Field>
               <p className="muted col-span-2 text-xs">Com código e quantidade, ações, FIIs, ETFs e cripto são atualizados pelo botão “Atualizar cotações”.</p>
-              <button className="btn col-span-2">Adicionar investimento</button>
+              <SubmitButton className="btn col-span-2">Adicionar investimento</SubmitButton>
             </form>
           </AddPanel>
         </div>
@@ -159,7 +160,7 @@ export default async function Patrimonio() {
                               <option value="">Só marcar como paga</option>
                               {accounts.map((a) => <option key={a.id} value={a.id}>Debitar de {a.name}</option>)}
                             </select>
-                            <button className="btn-soft !py-1">Pagar parcela</button>
+                            <SubmitButton className="btn-soft !py-1">Pagar parcela</SubmitButton>
                           </form>
                         )}
                         <form action={deleteDebt}>
@@ -183,7 +184,7 @@ export default async function Patrimonio() {
               <Field label="Parcelas já pagas"><input name="paid_installments" type="number" min={0} defaultValue={0} className="input" /></Field>
               <Field label="Juros (% a.m.)"><input name="interest_rate" inputMode="decimal" className="input" placeholder="opcional" /></Field>
               <Field label="1º vencimento"><input name="first_due_date" type="date" className="input" /></Field>
-              <button className="btn col-span-2">Adicionar dívida</button>
+              <SubmitButton className="btn col-span-2">Adicionar dívida</SubmitButton>
             </form>
           </AddPanel>
         </div>

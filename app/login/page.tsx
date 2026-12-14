@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signIn, signUp } from "@/app/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Entrar" };
 
@@ -25,7 +26,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </label>
           {sp.erro && <p className="neg text-sm">{sp.erro}</p>}
           {sp.aviso && <p className="pos text-sm">{sp.aviso}</p>}
-          <button className="btn w-full">{cadastro ? "Criar conta" : "Entrar"}</button>
+          <SubmitButton className="btn w-full" pendingText={cadastro ? "Criando conta..." : "Entrando..."}>
+            {cadastro ? "Criar conta" : "Entrar"}
+          </SubmitButton>
         </form>
         <p className="muted mt-4 text-center text-sm">
           {cadastro ? "Já tem conta? " : "Primeiro acesso? "}

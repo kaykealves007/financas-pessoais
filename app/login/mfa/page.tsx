@@ -1,4 +1,5 @@
 import { verifyMfaLogin, signOut } from "@/app/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Verificação em 2 etapas" };
 
@@ -16,10 +17,10 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
           <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9 ]{6,7}"
             className="input text-center text-2xl tracking-[0.4em]" autoFocus required />
           {sp.erro && <p className="neg text-sm">{sp.erro}</p>}
-          <button className="btn w-full">Confirmar</button>
+          <SubmitButton className="btn w-full">Confirmar</SubmitButton>
         </form>
         <form action={signOut} className="mt-4 text-center">
-          <button className="btn-ghost">Entrar com outra conta</button>
+          <SubmitButton className="btn-ghost">Entrar com outra conta</SubmitButton>
         </form>
       </div>
     </main>

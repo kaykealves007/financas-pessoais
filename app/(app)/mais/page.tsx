@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BarChart3, ChevronRight, LogOut, Repeat, Settings, Tags, TrendingUp, Upload } from "lucide-react";
 import { signOut } from "@/app/actions";
 import { PageHeader } from "@/components/kit";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Mais" };
 
@@ -33,9 +34,9 @@ export default function Mais() {
         ))}
       </ul>
       <form action={signOut} className="mt-4">
-        <button className="card flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold text-rose-700 dark:text-rose-400">
+        <SubmitButton className="card flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-semibold text-rose-700 dark:text-rose-400">
           <LogOut size={18} /> Sair da conta
-        </button>
+        </SubmitButton>
       </form>
     </>
   );

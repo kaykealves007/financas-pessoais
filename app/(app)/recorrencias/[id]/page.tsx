@@ -6,6 +6,7 @@ import { Field, PageHeader } from "@/components/kit";
 import { getAccounts, getCards, getCategories } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 import { FREQ_LABEL, type Recurrence } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Editar recorrência" };
 
@@ -57,7 +58,7 @@ export default async function EditRecurrence({ params }: { params: Promise<{ id:
           <input type="checkbox" name="apply" defaultChecked className="mt-0.5 h-4 w-4 accent-emerald-600" />
           Atualizar também os lançamentos futuros que ainda não foram pagos
         </label>
-        <button className="btn col-span-2">Salvar</button>
+        <SubmitButton className="btn col-span-2">Salvar</SubmitButton>
       </form>
     </div>
   );

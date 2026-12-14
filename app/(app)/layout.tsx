@@ -9,6 +9,7 @@ import { QuickAdd } from "@/components/QuickAdd";
 import { getAccounts, getCards, getCategories, getRecent } from "@/lib/data";
 import { today } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <HideValues />
             <ThemeToggle />
             <form action={signOut}>
-              <button className="icon-btn" aria-label="Sair"><LogOut size={18} /></button>
+              <SubmitButton className="icon-btn" aria-label="Sair"><LogOut size={18} /></SubmitButton>
             </form>
           </div>
           <p className="muted mt-3 truncate px-2 text-xs">{user.email}</p>

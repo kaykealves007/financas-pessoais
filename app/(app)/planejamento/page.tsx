@@ -8,6 +8,7 @@ import { expenseOf, incomeOf } from "@/lib/finance";
 import { brl, dateLabel, monthEnd, monthFromParam, monthLabel, parts, today } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import type { Budget, Goal, Tx } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Planejamento" };
 
@@ -83,7 +84,7 @@ export default async function Planejamento({ searchParams }: { searchParams: Pro
                     <input type="hidden" name="category_id" value={cat.id} />
                     <input name="amount" inputMode="decimal" defaultValue={limit ? limit.toFixed(2).replace(".", ",") : ""} placeholder="Limite"
                       aria-label={`Limite de ${cat.name}`} className="input !h-9 !w-24 !rounded-xl !px-2 text-right !text-xs" />
-                    <button className="btn-soft !h-9 !px-3">OK</button>
+                    <SubmitButton className="btn-soft !h-9 !px-3">OK</SubmitButton>
                   </form>
                 </div>
                 {limit > 0 && <Progress value={spent} max={limit} />}
@@ -131,8 +132,8 @@ export default async function Planejamento({ searchParams }: { searchParams: Pro
                               {accounts.filter((a) => a.id !== g.account_id).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                             </select>
                           )}
-                          <button name="op" value="guardar" className="btn-dark !h-9 !rounded-full !px-4 !text-[13px]">Guardar</button>
-                          <button name="op" value="retirar" className="btn-soft !h-9">Retirar</button>
+                          <SubmitButton name="op" value="guardar" className="btn-dark !h-9 !rounded-full !px-4 !text-[13px]">Guardar</SubmitButton>
+                          <SubmitButton name="op" value="retirar" className="btn-soft !h-9">Retirar</SubmitButton>
                         </form>
                         <form action={deleteGoal}>
                           <input type="hidden" name="id" value={g.id} />
@@ -159,7 +160,7 @@ export default async function Planejamento({ searchParams }: { searchParams: Pro
                 </select>
               </Field>
               <div className="col-span-2"><span className="label">Cor</span><ColorSelect defaultValue="#0891b2" /></div>
-              <button className="btn col-span-2">Criar meta</button>
+              <SubmitButton className="btn col-span-2">Criar meta</SubmitButton>
             </form>
           </AddPanel>
         </div>

@@ -19,7 +19,7 @@ async function as<T = Record<string, unknown>>(user: string, sql: string, params
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(`
-    create role authenticated; create schema auth;
+    create role authenticated; create role anon; create schema auth;
     create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;`);
   const dir = "supabase/migrations/";

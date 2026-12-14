@@ -9,6 +9,7 @@ import { expenseOf, incomeOf, isRefund } from "@/lib/finance";
 import { dateLabel, monthEnd, monthFromParam, today } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tx } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Lançamentos" };
 
@@ -128,7 +129,7 @@ export default async function Lancamentos({ searchParams }: { searchParams: SP }
                   <option value="">Todas as categorias</option>
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
-                <button className="btn-dark">Filtrar</button>
+                <SubmitButton className="btn-dark">Filtrar</SubmitButton>
               </div>
             </details>
           </form>
@@ -177,9 +178,9 @@ export default async function Lancamentos({ searchParams }: { searchParams: SP }
                             <form action={togglePaid}>
                               <input type="hidden" name="id" value={t.id} />
                               <input type="hidden" name="paid" value="1" />
-                              <button className="h-7 rounded-full bg-orange-100 px-2.5 text-xs font-bold text-orange-800 transition hover:bg-orange-200 dark:bg-orange-900/60 dark:text-orange-100">
+                              <SubmitButton className="h-7 rounded-full bg-orange-100 px-2.5 text-xs font-bold text-orange-800 transition hover:bg-orange-200 dark:bg-orange-900/60 dark:text-orange-100">
                                 {t.kind === "receita" ? "Recebi" : "Paguei"}
-                              </button>
+                              </SubmitButton>
                             </form>
                           )}
                         </div>

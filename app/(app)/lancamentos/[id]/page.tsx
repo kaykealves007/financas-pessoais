@@ -8,6 +8,7 @@ import { getAccounts, getCards, getCategories, sourceName } from "@/lib/data";
 import { monthLabel } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tx } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Editar lançamento" };
 
@@ -96,7 +97,7 @@ export default async function EditTx({
             {t.kind === "receita" ? "Recebido" : "Pago"}
           </label>
         )}
-        <button className="btn col-span-2">Salvar alterações</button>
+        <SubmitButton className="btn col-span-2">Salvar alterações</SubmitButton>
       </form>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -104,7 +105,7 @@ export default async function EditTx({
           <form action={duplicateTransaction}>
             <input type="hidden" name="id" value={t.id} />
             <input type="hidden" name="back" value={back} />
-            <button className="btn-soft"><Copy size={14} /> Duplicar para hoje</button>
+            <SubmitButton className="btn-soft"><Copy size={14} /> Duplicar para hoje</SubmitButton>
           </form>
         )}
         <form action={deleteTransaction}>

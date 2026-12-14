@@ -7,6 +7,7 @@ import { getAccounts, getCards, getCategories, sourceName } from "@/lib/data";
 import { brl, dateLabel, today } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import { FREQ_LABEL, type Recurrence } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Recorrências" };
 
@@ -62,7 +63,7 @@ export default async function Recorrencias() {
                     <form action={toggleRecurrence}>
                       <input type="hidden" name="id" value={r.id} />
                       <input type="hidden" name="active" value={r.active ? "0" : "1"} />
-                      <button className="btn-ghost" title={r.active ? "Pausar" : "Reativar"}>{r.active ? <Pause size={14} /> : <Play size={14} />}</button>
+                      <SubmitButton className="btn-ghost" title={r.active ? "Pausar" : "Reativar"}>{r.active ? <Pause size={14} /> : <Play size={14} />}</SubmitButton>
                     </form>
                     <form action={deleteRecurrence}>
                       <input type="hidden" name="id" value={r.id} />
@@ -108,7 +109,7 @@ export default async function Recorrencias() {
             <Field label="Dia do mês"><input name="day" type="number" min={1} max={31} placeholder="Ex.: 5" className="input" /></Field>
             <Field label="Começa em"><input name="start_date" type="date" defaultValue={today()} className="input" /></Field>
             <Field label="Termina em (opcional)"><input name="end_date" type="date" className="input" /></Field>
-            <button className="btn col-span-2">Salvar recorrência</button>
+            <SubmitButton className="btn col-span-2">Salvar recorrência</SubmitButton>
           </form>
         </AddPanel>
       </div>

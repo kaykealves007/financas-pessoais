@@ -9,6 +9,7 @@ import { invoiceDueDate, invoiceMonth } from "@/lib/finance";
 import { addMonths, dateLabel, monthFromParam, monthLabel, today } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
 import type { Card, Tx } from "@/lib/types";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Fatura" };
 
@@ -98,7 +99,7 @@ export default async function Fatura({
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </Field>
-            <div className="col-span-2 flex items-end sm:col-span-1"><button className="btn-dark w-full">Pagar</button></div>
+            <div className="col-span-2 flex items-end sm:col-span-1"><SubmitButton className="btn-dark w-full">Pagar</SubmitButton></div>
           </form>
         </Section>
       )}

@@ -1,5 +1,6 @@
 "use server";
 
+import { authErrorMessage } from "@/lib/authErrors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -35,7 +36,7 @@ export async function signIn(fd: FormData) {
     email: String(fd.get("email")),
     password: String(fd.get("password")),
   });
-  if (error) redirect(`/login?erro=${encodeURIComponent("E-mail ou senha inválidos.")}`);
+  if (error) redirect(`/login?erro=${encodeURIComponent(authErrorMessage(error))}`);
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/login/mfa");
   redirect("/");
@@ -49,7 +50,11 @@ export async function signUp(fd: FormData) {
     password: String(fd.get("password")),
     options: { emailRedirectTo: `${origin}/auth/callback` },
   });
-  if (error) redirect(`/login?modo=cadastro&erro=${encodeURIComponent(error.message)}`);
+  if (error) {
+    // E-mail já cadastrado: leva para a tela de entrar em vez de ficar no cadastro
+    const modo = error.code === "user_already_exists" ? "" : "modo=cadastro&";
+    redirect(`/login?${modo}erro=${encodeURIComponent(authErrorMessage(error))}`);
+  }
   if (!data.session)
     redirect(`/login?aviso=${encodeURIComponent("Conta criada! Confirme pelo link enviado ao seu e-mail.")}`);
   redirect("/");
